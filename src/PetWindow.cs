@@ -203,6 +203,7 @@ namespace RezeDesktopPet
             _petRigHost.MouseMove += OnPetMouseMove;
             _petRigHost.MouseLeftButtonUp += OnPetMouseLeftUp;
             _petRigHost.MouseRightButtonUp += OnPetMouseRightUp;
+            _petRigHost.MouseWheel += OnPetMouseWheel;
             _petRigHost.MouseEnter += (s, e) => { UpdateHoverPillText(); _hoverPill.Visibility = Visibility.Visible; };
             _petRigHost.MouseLeave += (s, e) => { if (!_isDragging) _hoverPill.Visibility = Visibility.Collapsed; };
 
@@ -953,6 +954,38 @@ namespace RezeDesktopPet
             e.Handled = true;
         }
 
+        private void OnPetMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+            {
+                int delta = e.Delta > 0 ? 12 : -12;
+                SetPetSizeImmediate(_settings.PetSizePx + delta, true);
+                e.Handled = true;
+            }
+        }
+
+        public void SetPetSizeImmediate(int newSizePx, bool saveAndAnnounce)
+        {
+            if (newSizePx < 65) newSizePx = 65;
+            if (newSizePx > 360) newSizePx = 360;
+            if (_settings.PetSizePx == newSizePx) return;
+
+            double centerX = Left + Width * 0.5;
+            _settings.PetSizePx = newSizePx;
+            ApplyWindowDimensions();
+            Left = centerX - Width * 0.5;
+            ClampHorizontalInsideScreen();
+
+            if (saveAndAnnounce)
+            {
+                _settings.SavedLeft = Left;
+                _settings.SavedTop = Top;
+                _settings.Save();
+                _hoverPillText.Text = string.Format("📏 Kích thước nhân vật: {0} px (Ctrl + Lăn chuột để chỉnh)", newSizePx);
+                _hoverPill.Visibility = Visibility.Visible;
+            }
+        }
+
         // ====================================================================
         // VISUAL STATE, SPEECH BUBBLE & MENUS
         // ====================================================================
@@ -1050,11 +1083,39 @@ namespace RezeDesktopPet
 
             MenuItem miOpenSettings = new MenuItem
             {
-                Header = "⚙️ Cài đặt thời gian Nghỉ ngơi & Uống nước...",
+                Header = "⚙️ Cài đặt thời gian & Kích thước chi tiết...",
                 FontWeight = FontWeights.Bold
             };
             miOpenSettings.Click += (s, e) => OpenSettingsDialog();
             menu.Items.Add(miOpenSettings);
+
+            // Quick Size Submenu right at top level!
+            MenuItem subSize = new MenuItem
+            {
+                Header = string.Format("📏 Kích thước nhân vật (Hiện tại: {0}px • Ctrl + Lăn chuột)", _settings.PetSizePx)
+            };
+            int[] presetSizes = new int[] { 80, 110, 145, 180, 220, 280 };
+            string[] presetNames = new string[]
+            {
+                "Siêu nhỏ — Mini Taskbar (80 px)",
+                "Nhỏ gọn (110 px)",
+                "Vừa phải — Khuyên dùng (145 px)",
+                "Tiêu chuẩn (180 px)",
+                "Lớn (220 px)",
+                "Rất lớn (280 px)"
+            };
+            for (int i = 0; i < presetSizes.Length; i++)
+            {
+                int sz = presetSizes[i];
+                MenuItem item = new MenuItem
+                {
+                    Header = presetNames[i],
+                    IsChecked = Math.Abs(_settings.PetSizePx - sz) <= 6
+                };
+                item.Click += (s, e) => SetPetSizeImmediate(sz, true);
+                subSize.Items.Add(item);
+            }
+            menu.Items.Add(subSize);
 
             // Quick Water Submenu
             MenuItem subWater = new MenuItem
@@ -1179,17 +1240,22 @@ namespace RezeDesktopPet
                 return;
             }
 
+            int originalSizeBeforeDialog = _settings.PetSizePx;
+            bool applied = false;
+
             _openSettingsWindow = new SettingsWindow(
                 _settings,
                 _continuousSitSeconds,
                 (updated) =>
                 {
+                    applied = true;
                     bool sizeChanged = updated.PetSizePx != _settings.PetSizePx || updated.EnableGravityToTaskbar != _settings.EnableGravityToTaskbar;
                     _settings = updated;
                     if (_waterElapsedSeconds > _settings.WaterIntervalMinutes * 60) _waterElapsedSeconds = 0;
                     if (sizeChanged) ApplyWindowDimensions();
                     UpdateSpriteImage();
-                    ShowSpeech(string.Format("Đã lưu cài đặt! Nhắc nước mỗi {0}p • Nhắc nghỉ mỗi {1}p nha~ 💜",
+                    ShowSpeech(string.Format("Đã lưu cài đặt! Kích thước {0}px • Nước {1}p • Nghỉ {2}p~ 💜",
+                        _settings.PetSizePx,
                         _settings.EnableWaterReminder ? _settings.WaterIntervalMinutes.ToString() : "Tắt",
                         _settings.EnableBreakReminder ? _settings.BreakIntervalMinutes.ToString() : "Tắt"), 5.0, false, false);
                 },
@@ -1201,9 +1267,20 @@ namespace RezeDesktopPet
                     _continuousSitSeconds = 0;
                     _waterElapsedSeconds = 0;
                     _settings.Save();
+                },
+                (previewSize) =>
+                {
+                    SetPetSizeImmediate(previewSize, false);
                 });
 
-            _openSettingsWindow.Closed += (s, e) => _openSettingsWindow = null;
+            _openSettingsWindow.Closed += (s, e) =>
+            {
+                if (!applied && _settings.PetSizePx != originalSizeBeforeDialog)
+                {
+                    SetPetSizeImmediate(originalSizeBeforeDialog, false);
+                }
+                _openSettingsWindow = null;
+            };
             _openSettingsWindow.Show();
         }
 

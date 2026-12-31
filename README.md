@@ -10,7 +10,7 @@
   - Đạt **80%** chu kỳ ngồi liên tục: Reze đưa tay chạm chốt ở cổ cảnh báo.
   - Đạt **100%** chu kỳ: Chớp nổ & tia lửa điện biến hình sang **Bomb Devil** giục bạn đứng dậy nghỉ ngơi.
 - **Nhận diện AFK thông minh (100% Offline & Riêng tư)**: Chỉ đọc mốc thời gian không tương tác của hệ thống (`GetLastInputInfo` — không ghi phím, không kết nối mạng). Khi bạn rời máy đủ số phút nghỉ, Reze tự ngủ gật và tự reset bộ đếm ngồi lâu khi bạn quay lại.
-- **Menu cài đặt trực quan**: Click chuột phải vào Reze (hoặc biểu tượng dưới khay hệ thống) để chỉnh thời gian nhắc nghỉ ngơi, uống nước, kích thước nhân vật và chế độ xuyên chuột (`Click-through`).
+- **Menu cài đặt & Thu phóng nhanh**: Click chuột phải vào Reze (hoặc biểu tượng dưới khay hệ thống) để chỉnh thời gian nhắc nghỉ ngơi, uống nước, chế độ xuyên chuột (`Click-through`), hoặc giữ **`Ctrl` + Cuộn con lăn chuột** trực tiếp trên Reze để phóng to/thu nhỏ kích thước (`65px – 360px`).
 
 ## Chạy & Biên dịch từ mã nguồn
 

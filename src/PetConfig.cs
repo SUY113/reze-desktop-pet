@@ -42,7 +42,7 @@ namespace RezeDesktopPet
             BreakIntervalMinutes = 45;
             AfkRestThresholdMinutes = 3;
 
-            PetSizePx = 220;
+            PetSizePx = 150;
             UseFullBodyMode = true;
             EnableAutoRoam = true;
             EnableGravityToTaskbar = true;
@@ -100,7 +100,7 @@ namespace RezeDesktopPet
                             if (loaded.BreakIntervalMinutes < 1 || loaded.BreakIntervalMinutes > 360) loaded.BreakIntervalMinutes = 45;
                             if (loaded.AfkRestThresholdMinutes < 1 || loaded.AfkRestThresholdMinutes > 60) loaded.AfkRestThresholdMinutes = 3;
                             if (loaded.DailyWaterGoal < 1 || loaded.DailyWaterGoal > 50) loaded.DailyWaterGoal = 8;
-                            if (loaded.PetSizePx < 120) loaded.PetSizePx = 120;
+                            if (loaded.PetSizePx < 65) loaded.PetSizePx = 65;
                             if (loaded.PetSizePx > 380) loaded.PetSizePx = 380;
                             if (loaded.TodayWorkSeconds < 0 || loaded.TodayWorkSeconds > 86400) loaded.TodayWorkSeconds = 0;
                             if (loaded.TodayWaterCups < 0 || loaded.TodayWaterCups > 100) loaded.TodayWaterCups = 0;

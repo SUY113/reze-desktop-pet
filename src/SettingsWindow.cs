@@ -12,6 +12,7 @@ namespace RezeDesktopPet
     {
         private readonly PetSettings _working;
         private readonly Action<PetSettings> _onApply;
+        private readonly Action<int> _onLivePreviewSize;
         private readonly Action _onResetStats;
 
         private CheckBox _chkWater;
@@ -45,11 +46,12 @@ namespace RezeDesktopPet
         private static readonly Brush TextPrimary = BrushFromHex("#F1F3FA");
         private static readonly Brush TextMuted = BrushFromHex("#9BA1BC");
 
-        public SettingsWindow(PetSettings current, int continuousSitSec, Action<PetSettings> onApply, Action onResetStats)
+        public SettingsWindow(PetSettings current, int continuousSitSec, Action<PetSettings> onApply, Action onResetStats, Action<int> onLivePreviewSize = null)
         {
             _working = current.Clone();
             _onApply = onApply;
             _onResetStats = onResetStats;
+            _onLivePreviewSize = onLivePreviewSize;
 
             Title = "Cài đặt Reze Desktop Pet";
             Width = 500;
@@ -277,12 +279,25 @@ namespace RezeDesktopPet
             sizeRow.Children.Add(_lblSize);
             uiCard.Children.Add(sizeRow);
 
-            _sldSize = new Slider { Minimum = 130, Maximum = 340, TickFrequency = 10, IsSnapToTickEnabled = true, Margin = new Thickness(0, 4, 0, 8) };
+            _sldSize = new Slider { Minimum = 65, Maximum = 340, TickFrequency = 5, IsSnapToTickEnabled = true, Margin = new Thickness(0, 4, 0, 6) };
             _sldSize.ValueChanged += (s, e) =>
             {
-                if (_lblSize != null) _lblSize.Text = ((int)_sldSize.Value) + " px";
+                int newSz = (int)Math.Round(_sldSize.Value);
+                if (_lblSize != null) _lblSize.Text = newSz + " px";
+                if (!_syncingControls && _onLivePreviewSize != null) _onLivePreviewSize(newSz);
             };
             uiCard.Children.Add(_sldSize);
+
+            WrapPanel sizePresets = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+            foreach (int sz in new int[] { 80, 110, 145, 180, 220 })
+            {
+                int val = sz;
+                sizePresets.Children.Add(MakeChipButton(val + " px", () =>
+                {
+                    _sldSize.Value = val;
+                }));
+            }
+            uiCard.Children.Add(sizePresets);
 
             _chkRoam = MakeCheckBox("Cho phép Reze thỉnh thoảng tự đi dạo dọc thanh Taskbar");
             _chkGravity = MakeCheckBox("Trọng lực rơi xuống Taskbar (tắt nếu muốn ghim Reze lơ lửng góc màn hình)");
