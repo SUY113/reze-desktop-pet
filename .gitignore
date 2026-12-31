@@ -1,0 +1,15 @@
+# Local user runtime settings & personal work/hydration stats (never commit!)
+pet_settings.json
+daily_stats.json
+
+# Debug symbols (may contain local Windows absolute build paths)
+*.pdb
+
+# IDE / OS metadata
+.vs/
+*.user
+*.suo
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store

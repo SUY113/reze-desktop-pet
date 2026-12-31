@@ -1,0 +1,106 @@
+{
+  "id": "reze_chibi_25d",
+  "name": "Reze (Chainsaw Man) - 2.5D Desktop Companion",
+  "version": "1.0.0",
+  "canvas": {
+    "width": 800,
+    "height": 800,
+    "defaultDisplaySize": 220,
+    "groundAnchorX": 0.5,
+    "groundAnchorY": 0.97,
+    "dragCollarAnchorX": 0.5,
+    "dragCollarAnchorY": 0.30,
+    "neckPinFXOffsetX": 0.52,
+    "neckPinFXOffsetY": 0.36
+  },
+  "physics25D": {
+    "breathing": {
+      "speedRadPerSec": 2.4,
+      "scaleXAmplitude": 0.012,
+      "scaleYAmplitude": 0.018
+    },
+    "dragPendulum": {
+      "tiltSensitivity": 0.85,
+      "maxTiltDeg": 28.0,
+      "springStiffness": 140.0,
+      "springDamping": 14.0
+    },
+    "gravityDrop": {
+      "gravityPxPerSec2": 2600.0,
+      "landingSquashX": 1.14,
+      "landingSquashY": 0.86,
+      "recoverDurationMs": 260
+    }
+  },
+  "states": {
+    "idle": {
+      "label": "Bình thường (Idle)",
+      "sprite": "sprites/reze_idle.png",
+      "badge": "badges_original/badge_idle.png",
+      "motion": "breathe_calm",
+      "particles": "none",
+      "dialogues": [
+        "Hôm nay làm việc tập trung ghê ha~",
+        "Mình ngồi đây canh thời gian giúp bạn nhé.",
+        "Gõ phím đều tay đấy, nhớ giữ thẳng lưng nha!"
+      ]
+    },
+    "happy": {
+      "label": "Vui vẻ (Happy ^w^)",
+      "sprite": "sprites/reze_happy.png",
+      "badge": "badges_original/badge_happy.png",
+      "motion": "bounce_cheer",
+      "particles": "hearts",
+      "dialogues": [
+        "Hehe, ngoan lắm! Uống đủ nước da mới đẹp, đầu mới tỉnh~",
+        "Yay~ Nghỉ ngơi xong rồi, chiến tiếp thôi!",
+        "Nhột nha~ Xoa đầu nữa là mình lười canh giờ đó!"
+      ]
+    },
+    "drink_water": {
+      "label": "Nhắc uống nước (Hydrate)",
+      "sprite": "sprites/reze_drink_water.png",
+      "badge": "badges_original/badge_happy.png",
+      "motion": "sway_gentle",
+      "particles": "water_sparkles",
+      "dialogues": [
+        "Tới giờ tiếp nước rồi~ Uống một ngụm nước mát cùng mình đi!",
+        "Đừng đợi khát khô cổ mới uống nha, làm 1 ly nước nào~",
+        "Code chạy mượt thì người cũng phải đủ nước chứ!"
+      ]
+    },
+    "sleepy": {
+      "label": "Ngáp ngủ / AFK (Rest)",
+      "sprite": "sprites/reze_sleepy.png",
+      "badge": "badges_original/badge_idle.png",
+      "motion": "breathe_slow",
+      "particles": "zzz",
+      "dialogues": [
+        "Ngáp... Bạn rời máy nghỉ ngơi rồi hả, mình chợp mắt xíu nha...",
+        "Ưm... Làm khuya quá là mình ngủ gật trước đấy nhé..."
+      ]
+    },
+    "warning_pin": {
+      "label": "Cảnh báo chạm chốt (Ngồi lâu)",
+      "sprite": "sprites/reze_warning_pin.png",
+      "badge": "badges_original/badge_idle.png",
+      "motion": "tense_tremble",
+      "particles": "pin_sparks",
+      "dialogues": [
+        "Này... bạn ngồi lì hơi lâu rồi đấy. Đi lấy nước hay để mình rút chốt?",
+        "Cột sống sắp hóa đá rồi kìa... Cho bạn 2 phút đứng dậy trước khi mình nổi quạo nha!"
+      ]
+    },
+    "bomb_devil": {
+      "label": "Hóa Bomb Devil! (Quá hạn nghỉ)",
+      "sprite": "sprites/reze_bomb_devil.png",
+      "badge": "badges_original/badge_bomb.png",
+      "motion": "angry_stomp",
+      "particles": "bomb_sparks",
+      "dialogues": [
+        "BÙM!! Ngồi quá giờ rồi kìa! Đứng dậy đi uống nước NGAY trước khi mình cho nổ tung màn hình!!",
+        "Không thương cái lưng của bạn à?! Đứng lên vươn vai + uống 1 ly nước mau!!"
+      ]
+    }
+  }
+}

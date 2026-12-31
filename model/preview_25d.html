@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reze 2.5D Desktop Pet — Model Studio Preview</title>
+  <style>
+    :root {
+      --bg-dark: #13141c;
+      --panel: rgba(26, 28, 40, 0.88);
+      --accent: #9b6dff;
+      --accent-glow: rgba(155, 109, 255, 0.35);
+      --danger: #ff5757;
+      --water: #4cc9f0;
+      --text: #eef0f8;
+      --muted: #9aa0b8;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(126, 87, 194, 0.16), transparent 55%),
+        linear-gradient(45deg, #191b26 25%, transparent 25%),
+        linear-gradient(-45deg, #191b26 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #191b26 75%),
+        linear-gradient(-45deg, transparent 75%, #191b26 75%);
+      background-size: 100% 100%, 32px 32px, 32px 32px, 32px 32px, 32px 32px;
+      background-position: 0 0, 0 0, 0 16px, 16px -16px, -16px 0;
+    }
+
+    .hud {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 340px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+    }
+    .hud h1 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud p {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 12px 0 8px;
+      font-weight: 700;
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    button {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+    button:hover {
+      background: rgba(155, 109, 255, 0.18);
+      border-color: var(--accent);
+    }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    button.bomb-btn.active {
+      background: var(--danger);
+      border-color: var(--danger);
+      box-shadow: 0 0 20px rgba(255, 87, 87, 0.5);
+    }
+    .mode-row {
+      display: flex;
+      gap: 8px;
+    }
+    .mode-row button { flex: 1; text-align: center; }
+
+    .taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: rgba(18, 20, 30, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      z-index: 10;
+    }
+
+    #pet-stage {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 280px;
+      height: 280px;
+      cursor: grab;
+      z-index: 15;
+      touch-action: none;
+    }
+    #pet-stage:active { cursor: grabbing; }
+
+    #pet-rig {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      will-change: transform;
+    }
+    #pet-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: 94%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1c1d28;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 8px solid transparent;
+      border-top-color: rgba(255, 255, 255, 0.96);
+    }
+    .bubble.bomb {
+      background: #221426;
+      color: #ffd6d6;
+      border: 1.5px solid #ff5757;
+      box-shadow: 0 0 24px rgba(255, 87, 87, 0.45);
+    }
+    .bubble.bomb::after {
+      border-top-color: #ff5757;
+    }
+
+    .fx-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      z-index: 25;
+      animation: floatUp 0.95s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 75px)) scale(1.25); }
+    }
+    .flash-ring {
+      position: fixed;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 24;
+      background: radial-gradient(circle, rgba(255,210,120,0.95) 0%, rgba(255,70,70,0.7) 45%, transparent 72%);
+      animation: boomFlash 0.48s ease-out forwards;
+    }
+    @keyframes boomFlash {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h1>Reze 2.5D Model Studio</h1>
+    <p>Kéo thả Reze bằng chuột để thử vật lý đung đưa 2.5D & rơi xuống Taskbar, hoặc click vào đầu Reze để tương tác.</p>
+
+    <div class="section-title">Trạng thái nhân vật (6 States)</div>
+    <div class="state-grid">
+      <button onclick="setState('idle')" id="btn-idle" class="active">1. Idle (Đứng canh)</button>
+      <button onclick="setState('happy')" id="btn-happy">2. Happy (^w^)</button>
+      <button onclick="setState('drink_water')" id="btn-drink_water">3. Nhắc uống nước</button>
+      <button onclick="setState('sleepy')" id="btn-sleepy">4. Ngủ gật (AFK)</button>
+      <button onclick="setState('warning_pin')" id="btn-warning_pin">5. Chạm chốt cổ!</button>
+      <button onclick="triggerBombTransform()" id="btn-bomb_devil" class="bomb-btn">6. Hóa Bomb Devil!</button>
+    </div>
+
+    <div class="section-title">Chế độ hiển thị Sprite</div>
+    <div class="mode-row">
+      <button id="mode-full" class="active" onclick="setSpriteMode('full')">Toàn thân (Chibi 2.5D)</button>
+      <button id="mode-badge" onclick="setSpriteMode('badge')">Bán thân (Ảnh gốc)</button>
+    </div>
+  </div>
+
+  <div id="pet-stage">
+    <div class="bubble" id="speech-bubble">Mình ngồi đây canh thời gian giúp bạn nhé~</div>
+    <div id="pet-rig">
+      <img id="pet-img" src="sprites/reze_idle.png" alt="Reze 2.5D" />
+    </div>
+  </div>
+
+  <div class="taskbar">Thanh Taskbar giả lập — Thả Reze từ trên cao xuống để xem hiệu ứng đàn hồi 2.5D</div>
+
+  <script>
+    const STATES = {
+      idle: {
+        full: 'sprites/reze_idle.png',
+        badge: 'badges_original/badge_idle.png',
+        lines: [
+          'Hôm nay làm việc tập trung ghê ha~',
+          'Mình ngồi đây canh thời gian giúp bạn nhé.',
+          'Gõ phím đều tay đấy, nhớ giữ thẳng lưng nha!'
+        ]
+      },
+      happy: {
+        full: 'sprites/reze_happy.png',
+        badge: 'badges_original/badge_happy.png',
+        lines: [
+          'Hehe, ngoan lắm! Uống đủ nước đầu mới tỉnh~',
+          'Yay~ Nghỉ ngơi xong rồi, chiến tiếp thôi!',
+          'Nhột nha~ Xoa đầu nữa là mình lười canh giờ đó!'
+        ]
+      },
+      drink_water: {
+        full: 'sprites/reze_drink_water.png',
+        badge: 'badges_original/badge_happy.png',
+        lines: [
+          'Tới giờ tiếp nước rồi~ Uống một ngụm nước mát cùng mình đi!',
+          'Đừng đợi khát khô cổ mới uống nha, làm 1 ly nước nào~'
+        ]
+      },
+      sleepy: {
+        full: 'sprites/reze_sleepy.png',
+        badge: 'badges_original/badge_idle.png',
+        lines: [
+          'Ngáp... Bạn rời máy nghỉ ngơi rồi hả, mình chợp mắt xíu nha...',
+          'Ưm... Làm lâu quá là mình ngủ gật trước đấy nhé...'
+        ]
+      },
+      warning_pin: {
+        full: 'sprites/reze_warning_pin.png',
+        badge: 'badges_original/badge_idle.png',
+        lines: [
+          'Này... bạn ngồi lì 45 phút rồi đấy. Đi lấy nước hay để mình rút chốt?',
+          'Cột sống sắp hóa đá rồi kìa... Đứng dậy trước khi mình nổi quạo nha!'
+        ]
+      },
+      bomb_devil: {
+        full: 'sprites/reze_bomb_devil.png',
+        badge: 'badges_original/badge_bomb.png',
+        lines: [
+          'BÙM!! Quá giờ nghỉ rồi! Đứng dậy uống nước NGAY trước khi mình nổ tung màn hình!!',
+          'Không thương cái lưng của bạn à?! Đứng lên vươn vai + uống nước mau!!'
+        ]
+      }
+    };
+
+    const stage = document.getElementById('pet-stage');
+    const rig = document.getElementById('pet-rig');
+    const img = document.getElementById('pet-img');
+    const bubble = document.getElementById('speech-bubble');
+
+    let currentState = 'idle';
+    let spriteMode = 'full';
+    let posX = window.innerWidth * 0.58;
+    let groundY = window.innerHeight - 48 - 272;
+    let posY = groundY;
+    let velY = 0;
+
+    let isDragging = false;
+    let dragOffsetX = 0, dragOffsetY = 0;
+    let lastMouseX = 0;
+    let tiltAngle = 0, tiltVel = 0;
+    let squashX = 1, squashY = 1;
+    let dragMoved = false;
+
+    function updateGround() {
+      groundY = window.innerHeight - 48 - 272;
+      if (!isDragging && posY > groundY) posY = groundY;
+    }
+    window.addEventListener('resize', updateGround);
+
+    function setState(st) {
+      currentState = st;
+      document.querySelectorAll('.state-grid button').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('btn-' + st);
+      if (btn) btn.classList.add('active');
+
+      img.src = STATES[st][spriteMode];
+      const lines = STATES[st].lines;
+      bubble.textContent = lines[Math.floor(Math.random() * lines.length)];
+      bubble.classList.toggle('bomb', st === 'bomb_devil');
+
+      // Pop squash transition
+      squashX = 1.12;
+      squashY = 0.88;
+    }
+
+    function triggerBombTransform() {
+      const rect = stage.getBoundingClientRect();
+      const fx = document.createElement('div');
+      fx.className = 'flash-ring';
+      fx.style.left = (rect.left + rect.width * 0.5) + 'px';
+      fx.style.top = (rect.top + rect.height * 0.38) + 'px';
+      document.body.appendChild(fx);
+      setTimeout(() => fx.remove(), 500);
+
+      for (let i = 0; i < 8; i++) {
+        spawnParticle(rect.left + rect.width * 0.5, rect.top + rect.height * 0.38, '⚡');
+      }
+      setState('bomb_devil');
+    }
+
+    function setSpriteMode(mode) {
+      spriteMode = mode;
+      document.getElementById('mode-full').classList.toggle('active', mode === 'full');
+      document.getElementById('mode-badge').classList.toggle('active', mode === 'badge');
+      img.src = STATES[currentState][spriteMode];
+    }
+
+    function spawnParticle(x, y, symbol) {
+      const el = document.createElement('div');
+      el.className = 'fx-particle';
+      el.textContent = symbol;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.setProperty('--dx', ((Math.random() - 0.5) * 90).toFixed(1) + 'px');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragMoved = false;
+      stage.setPointerCapture(e.pointerId);
+      dragOffsetX = e.clientX - posX;
+      dragOffsetY = e.clientY - posY;
+      lastMouseX = e.clientX;
+      velY = 0;
+      squashX = 0.92;
+      squashY = 1.09;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      if (Math.abs(dx) > 2 || Math.abs(e.clientY - dragOffsetY - posY) > 2) dragMoved = true;
+      lastMouseX = e.clientX;
+      posX = e.clientX - dragOffsetX;
+      posY = e.clientY - dragOffsetY;
+      tiltVel += dx * 0.65;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      if (!dragMoved) {
+        // Headpat interaction!
+        squashX = 1.15;
+        squashY = 0.85;
+        const symbol = currentState === 'bomb_devil' ? '💥' : (currentState === 'drink_water' ? '💧' : '💜');
+        for (let i = 0; i < 3; i++) spawnParticle(e.clientX, e.clientY - 15, symbol);
+        if (currentState === 'idle') setState('happy');
+      }
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+      const t = now / 1000;
+
+      // Gravity & Taskbar landing
+      if (!isDragging) {
+        if (posY < groundY) {
+          velY += 2500 * dt;
+          posY += velY * dt;
+          if (posY >= groundY) {
+            posY = groundY;
+            if (velY > 180) {
+              squashX = 1.18;
+              squashY = 0.82;
+            }
+            velY = 0;
+          }
+        }
+      }
+
+      // Spring pendulum for drag tilt
+      const springForce = -130 * tiltAngle - 12 * tiltVel;
+      tiltVel += springForce * dt;
+      tiltAngle += tiltVel * dt;
+      if (tiltAngle > 28) tiltAngle = 28;
+      if (tiltAngle < -28) tiltAngle = -28;
+
+      // Elastic squash & stretch recovery
+      squashX += (1 - squashX) * Math.min(1, dt * 11);
+      squashY += (1 - squashY) * Math.min(1, dt * 11);
+
+      // 2.5D procedural state motion
+      let breatheSpeed = 2.4, ampX = 0.013, ampY = 0.02, bobY = 0, shakeX = 0;
+      if (currentState === 'happy') {
+        breatheSpeed = 5.5; ampX = 0.022; ampY = 0.032;
+        bobY = -Math.abs(Math.sin(t * 5.5)) * 8;
+      } else if (currentState === 'sleepy') {
+        breatheSpeed = 1.3; ampX = 0.016; ampY = 0.024;
+      } else if (currentState === 'warning_pin') {
+        shakeX = Math.sin(t * 38) * 1.6;
+      } else if (currentState === 'bomb_devil') {
+        breatheSpeed = 6.5; ampX = 0.024; ampY = 0.03;
+        shakeX = Math.sin(t * 52) * 2.4;
+        bobY = -Math.abs(Math.sin(t * 6.5)) * 6;
+      }
+
+      const bX = (1 - Math.sin(t * breatheSpeed) * ampX) * squashX;
+      const bY = (1 + Math.sin(t * breatheSpeed) * ampY) * squashY;
+
+      stage.style.transform = `translate3d(${(posX + shakeX).toFixed(1)}px, ${(posY + bobY).toFixed(1)}px, 0)`;
+      rig.style.transformOrigin = isDragging ? '50% 28%' : '50% 96%';
+      rig.style.transform = `rotate(${tiltAngle.toFixed(2)}deg) scale(${bX.toFixed(4)}, ${bY.toFixed(4)})`;
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
